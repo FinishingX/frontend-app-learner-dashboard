@@ -25,3 +25,13 @@
     }
   }
 }
+// Added by Developer to remove the sidebar
+@media (min-width: 992px) {
+  #dashboard-container .container-mw-xl.container-fluid .row .course-list-column {
+      flex: 0 0 100%;
+      max-width: 100%;
+  }
+}
+#root header.site-header-desktop .main-nav a.nav-link:nth-of-type(2) {
+  display: none;
+}

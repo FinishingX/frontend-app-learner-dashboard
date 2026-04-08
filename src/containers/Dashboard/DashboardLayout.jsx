@@ -11,7 +11,7 @@ export const columnConfig = {
   courseList: {
     withSidebar: {
       lg: { span: 12, offset: 0 },
-      xl: { span: 8, offset: 0 },
+      xl: { span: 12, offset: 0 },
     },
     noSidebar: {
       lg: { span: 12, offset: 0 },
@@ -20,7 +20,7 @@ export const columnConfig = {
   },
   sidebar: {
     lg: { span: 12, offset: 0 },
-    xl: { span: 4, offset: 0 },
+    xl: { span: 12, offset: 0 },
   },
 };
 
@@ -40,9 +40,10 @@ export const DashboardLayout = ({ children }) => {
         <Col {...courseListColumnProps} className="course-list-column">
           {children}
         </Col>
-        <Col {...columnConfig.sidebar} className={['sidebar-column', !isCollapsed && 'not-collapsed']}>
+        {/* Modified by Developer to remove the sidebar */}
+        {/* <Col {...columnConfig.sidebar} className={['sidebar-column', !isCollapsed && 'not-collapsed']}>
           <WidgetSidebarSlot />
-        </Col>
+        </Col> */}
       </Row>
     </Container>
   );
