@@ -11,7 +11,7 @@ import { useIsCollapsed } from './hooks';
 
 export const CourseList = ({ courseListData }) => {
   const {
-    filterOptions, setPageNumber, numPages, showFilters, visibleList,
+    filterOptions, setPageNumber, pageNumber, numPages, showFilters, visibleList,
   } = courseListData;
   const isCollapsed = useIsCollapsed();
   return (
@@ -31,6 +31,7 @@ export const CourseList = ({ courseListData }) => {
             paginationLabel="Course List"
             className="mx-auto mb-2"
             pageCount={numPages}
+            currentPage={pageNumber}
             onPageSelect={setPageNumber}
           />
         )}
@@ -43,6 +44,7 @@ export const courseListDataShape = PropTypes.shape({
   showFilters: PropTypes.bool.isRequired,
   visibleList: PropTypes.arrayOf(PropTypes.shape()).isRequired,
   filterOptions: PropTypes.shape().isRequired,
+  pageNumber: PropTypes.number,
   numPages: PropTypes.number.isRequired,
   setPageNumber: PropTypes.func.isRequired,
 });

@@ -16,6 +16,7 @@ export const simpleSelectors = StrictDict({
   selectSessionModal: mkSimpleSelector(app => app.selectSessionModal),
   pageNumber: mkSimpleSelector(app => app.pageNumber),
   filters: mkSimpleSelector(app => app.filters),
+  searchText: mkSimpleSelector(app => app.searchText),
   socialShareSettings: mkSimpleSelector(app => app.socialShareSettings),
 });
 

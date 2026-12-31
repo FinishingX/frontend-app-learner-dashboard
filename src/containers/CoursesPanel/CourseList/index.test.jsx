@@ -61,6 +61,13 @@ describe('CourseList', () => {
       const pageButtons = screen.getAllByRole('button', { name: /^Page/i });
       expect(pageButtons.length).toBe(numPages);
     });
+    it('follows the page number from the store', () => {
+      const data = { ...defaultCourseListData, numPages: 3 };
+      const { rerender } = render(<CourseList courseListData={{ ...data, pageNumber: 3 }} />);
+      expect(screen.getByRole('button', { name: /^Page 3, Current Page/i })).toBeInTheDocument();
+      rerender(<CourseList courseListData={{ ...data, pageNumber: 1 }} />);
+      expect(screen.getByRole('button', { name: /^Page 1, Current Page/i })).toBeInTheDocument();
+    });
   });
   describe('collapsed with multiple courses and pages', () => {
     it('should render correct components', () => {

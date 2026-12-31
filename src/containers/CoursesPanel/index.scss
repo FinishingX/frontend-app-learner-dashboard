@@ -17,6 +17,29 @@
   height: 100%;
 }
 
+.course-search-container {
+  flex: 0 1 24rem;
+  margin: 0 var(--pgn-spacing-spacer-3) 0 auto;
+}
+
+// On small screens the search field gets its own row below the title and the filter button.
+@media (max-width: 767.98px) {
+  .course-list-heading-container.with-course-search {
+    flex-wrap: wrap;
+
+    .course-search-container {
+      order: 1;
+      flex: 1 0 100%;
+      margin: 0 0 var(--pgn-spacing-spacer-3);
+    }
+  }
+}
+
+.course-search-no-results {
+  margin: var(--pgn-spacing-spacer-4) 0;
+  text-align: center;
+}
+
 .course-filter-controls-container {
   text-align: right;
   align-self: center;

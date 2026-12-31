@@ -95,6 +95,14 @@ describe('app reducer', () => {
           });
         });
       });
+      describe('setSearchText', () => {
+        it('stores the search text and returns to the first page', () => {
+          const out = reducer({ ...testState, pageNumber: 3 }, actions.setSearchText('fire'));
+          expect(out.searchText).toEqual('fire');
+          expect(out.pageNumber).toEqual(1);
+          expect(out.filters).toEqual([initialFilter]);
+        });
+      });
       describe('filters', () => {
         const newFilter = 'new filter';
         let out;

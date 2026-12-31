@@ -30,6 +30,7 @@ describe('app simple selectors', () => {
       keys.pageNumber,
       keys.socialShareSettings,
       keys.filters,
+      keys.searchText,
     ])('%s app simple selector forwards corresponding data from app store', (key) => {
       testState = { app: { [key]: testString, otherField: 'fake string' } };
       const { preSelectors, cb } = simpleSelectors[key];

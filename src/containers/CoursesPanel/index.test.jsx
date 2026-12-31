@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { IntlProvider } from '@edx/frontend-platform/i18n';
 import { FilterKeys } from 'data/constants/app';
 import { reduxHooks } from 'hooks';
@@ -44,6 +44,7 @@ describe('CoursesPanel', () => {
     setPageNumber: jest.fn().mockName('setPageNumber'),
     showFilters: false,
     visibleList: [],
+    searchOptions: { showSearch: false, searchText: '', setSearchText: jest.fn() },
   };
 
   const createWrapper = (courseListData) => {
@@ -84,6 +85,39 @@ describe('CoursesPanel', () => {
       createWrapper({ visibleList });
       const heading = screen.getByText(messages.myCourses.defaultMessage);
       expect(heading).toBeInTheDocument();
+    });
+  });
+  describe('course search', () => {
+    const setSearchText = jest.fn();
+    const searchOptions = { showSearch: true, searchText: '', setSearchText };
+    const noResults = messages.noSearchResults.defaultMessage;
+    beforeEach(() => {
+      reduxHooks.useHasCourses.mockReturnValue(true);
+    });
+    it('is not rendered when it is not enabled for the tenant', () => {
+      createWrapper({ numPages: 0 });
+      expect(screen.queryByRole('searchbox')).toBeNull();
+      expect(screen.queryByRole('status')).toBeNull();
+    });
+    it('is not rendered when the learner has no courses', () => {
+      reduxHooks.useHasCourses.mockReturnValue(false);
+      createWrapper({ searchOptions });
+      expect(screen.queryByRole('searchbox')).toBeNull();
+    });
+    it('passes the typed text on', () => {
+      createWrapper({ searchOptions });
+      const input = screen.getByRole('searchbox', { name: messages.searchLabel.defaultMessage });
+      fireEvent.change(input, { target: { value: 'fire' } });
+      expect(setSearchText).toHaveBeenCalledWith('fire');
+      expect(screen.queryByText(noResults)).toBeNull();
+    });
+    it('shows a message only when a search matches no course', () => {
+      createWrapper({ searchOptions: { ...searchOptions, searchText: 'xyz' }, numPages: 0 });
+      expect(screen.getByText(noResults)).toBeInTheDocument();
+    });
+    it('does not show the message when only the filters match no course', () => {
+      createWrapper({ searchOptions: { ...searchOptions, searchText: ' ' }, numPages: 0 });
+      expect(screen.queryByText(noResults)).toBeNull();
     });
   });
 });

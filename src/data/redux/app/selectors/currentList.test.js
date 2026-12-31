@@ -16,6 +16,7 @@ const {
   courseFilters,
   transforms,
   courseFilterFn,
+  courseSearchFn,
   currentList,
   visibleList,
 } = module;
@@ -97,7 +98,43 @@ describe('courseList selector module', () => {
         upgradedSpy.mockRestore();
       });
     });
+    describe('courseSearchFn', () => {
+      const course = {
+        course: { courseName: 'Fire Safety (Refresher)', courseNumber: 'S091_SRC_EN' },
+        courseRun: { courseId: 'course-v1:opensesame+S091-EN-microsite+2026_12' },
+      };
+      it.each([undefined, '', '   '])('matches every course if the search text is %p', (text) => {
+        expect(courseSearchFn(text)(course)).toEqual(true);
+      });
+      it.each([
+        ['course name', 'fire safety'],
+        ['course number shown on the card', 's091_src'],
+        ['part of the course id', 'EN-microsite'],
+        ['full course id', 'course-v1:opensesame+S091-EN-microsite+2026_12'],
+        ['text with surrounding spaces', '  FIRE '],
+      ])('matches by %s', (_, text) => {
+        expect(courseSearchFn(text)(course)).toEqual(true);
+      });
+      it('does not match other text, and treats special characters literally', () => {
+        expect(courseSearchFn('hygiene')(course)).toEqual(false);
+        expect(courseSearchFn('.*')(course)).toEqual(false);
+      });
+      it('handles entitlements without a course run and courses without a number', () => {
+        const entitlement = { course: { courseName: 'Fire', courseNumber: null }, courseRun: null };
+        expect(courseSearchFn('fire')(entitlement)).toEqual(true);
+        expect(courseSearchFn('course-v1')(entitlement)).toEqual(false);
+      });
+    });
     describe('currentList selector', () => {
+      it('applies the search text together with the filters', () => {
+        const mk = (courseName, hasStarted) => ({
+          course: { courseName }, courseRun: null, enrollment: { hasStarted },
+        });
+        const list = [mk('Fire B', true), mk('Hygiene', true), mk('Fire A', true), mk('Fire C', false)];
+        expect(currentList(list, {
+          sortBy: SortKeys.title, filters: [FilterKeys.inProgress], searchText: 'fire',
+        })).toEqual([list[2], list[0]]);
+      });
       it('returns passed courses filtered and sorted', () => {
         const sortSpy = jest.spyOn(module, moduleKeys.sortFn);
         const filterSpy = jest.spyOn(module, moduleKeys.courseFilterFn);
@@ -156,7 +193,9 @@ describe('courseList selector module', () => {
       listSpy.mockReturnValue(testList);
       simpleSelectors.courseData.mockReturnValue(testCourseData);
       simpleSelectors.pageNumber.mockReturnValue(pageNumber);
-      out = visibleList(testState, { sortBy, filters: testFilters, pageSize });
+      out = visibleList(testState, {
+        sortBy, filters: testFilters, searchText: 'fire', pageSize,
+      });
     });
     afterEach(() => {
       listSpy.mockRestore();
@@ -166,7 +205,7 @@ describe('courseList selector module', () => {
       expect(simpleSelectors.pageNumber).toHaveBeenCalledWith(testState);
       expect(listSpy).toHaveBeenCalledWith(
         Object.values(testCourseData),
-        { sortBy, filters: testFilters },
+        { sortBy, filters: testFilters, searchText: 'fire' },
       );
     });
     it('returns visible page based on passed page size and stored pageNumber', () => {

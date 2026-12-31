@@ -1,8 +1,13 @@
+import { getConfig } from '@edx/frontend-platform';
 import { MockUseState } from 'testUtils';
 import { reduxHooks } from 'hooks';
 import { ListPageSize, SortKeys } from 'data/constants/app';
 import * as hooks from './hooks';
 
+jest.mock('@edx/frontend-platform', () => ({
+  ...jest.requireActual('@edx/frontend-platform'),
+  getConfig: jest.fn(() => ({})),
+}));
 jest.mock('hooks', () => ({
   reduxHooks: {
     useCurrentCourseList: jest.fn(),
@@ -10,6 +15,8 @@ jest.mock('hooks', () => ({
     useSetPageNumber: jest.fn(),
     useFilters: jest.fn(),
     useRemoveFilter: jest.fn(),
+    useSearchText: jest.fn(() => 'fire'),
+    useSetSearchText: jest.fn(),
   },
 }));
 
@@ -46,6 +53,16 @@ describe('CourseList hooks', () => {
     jest.clearAllMocks();
   });
 
+  describe('isCourseSearchEnabled', () => {
+    it.each([
+      [true, true], ['true', true], ['True', true],
+      [false, false], ['false', false], [undefined, false], [null, false],
+    ])('with ENABLE_COURSE_SEARCH %p returns %p', (value, expected) => {
+      getConfig.mockReturnValueOnce({ ENABLE_COURSE_SEARCH: value });
+      expect(hooks.isCourseSearchEnabled()).toEqual(expected);
+    });
+  });
+
   describe('useCourseListData', () => {
     afterEach(state.restore);
     beforeEach(() => {
@@ -61,6 +78,7 @@ describe('CourseList hooks', () => {
         expect(reduxHooks.useCurrentCourseList).toHaveBeenCalledWith({
           sortBy: testSortBy,
           filters: testFilters,
+          searchText: 'fire',
           pageSize: ListPageSize,
         });
       });
@@ -72,6 +90,7 @@ describe('CourseList hooks', () => {
         expect(reduxHooks.useCurrentCourseList).toHaveBeenCalledWith({
           sortBy: testSortBy,
           filters: testFilters,
+          searchText: 'fire',
           pageSize: 0,
         });
       });
@@ -91,6 +110,16 @@ describe('CourseList hooks', () => {
         out = hooks.useCourseListData();
         // don't show filter when list is empty.
         expect(out.showFilters).toEqual(false);
+      });
+      test('searchOptions holds the stored search text, its setter and the tenant flag', () => {
+        const setSearchText = jest.fn();
+        reduxHooks.useSetSearchText.mockReturnValueOnce(setSearchText);
+        getConfig.mockReturnValueOnce({ ENABLE_COURSE_SEARCH: true });
+        state.mockVal(state.keys.sortBy, testSortBy);
+        expect(hooks.useCourseListData().searchOptions).toEqual({
+          showSearch: true, searchText: 'fire', setSearchText,
+        });
+        expect(out.searchOptions.showSearch).toEqual(false);
       });
       describe('filterOptions', () => {
         test('sortBy and setSortBy are connected to the state value', () => {

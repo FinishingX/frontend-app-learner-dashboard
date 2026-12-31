@@ -12,6 +12,7 @@ const initialState = {
   suggestedCourses: [],
   selectSessionModal: {},
   filters: [],
+  searchText: '',
 };
 
 export const cardId = (val) => `card-${val}`;
@@ -66,6 +67,12 @@ const app = createSlice({
     clearFilters: (state) => ({
       ...state,
       filters: [],
+    }),
+    // A new search changes the list, so the current page may no longer exist: go back to the first one.
+    setSearchText: (state, { payload }) => ({
+      ...state,
+      searchText: payload,
+      pageNumber: 1,
     }),
   },
 });

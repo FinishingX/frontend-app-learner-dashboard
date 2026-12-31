@@ -9,6 +9,7 @@ import {
 import CourseListSlot from 'plugin-slots/CourseListSlot';
 import NoCoursesViewSlot from 'plugin-slots/NoCoursesViewSlot';
 
+import CourseSearch from './CourseSearch';
 import { useCourseListData } from './hooks';
 
 import messages from './messages';
@@ -24,15 +25,26 @@ export const CoursesPanel = () => {
   const { formatMessage } = useIntl();
   const hasCourses = reduxHooks.useHasCourses();
   const courseListData = useCourseListData();
+  const { searchText, setSearchText } = courseListData.searchOptions;
+  const showSearch = hasCourses && courseListData.searchOptions.showSearch;
+  const hasNoSearchResults = showSearch && !!searchText.trim() && courseListData.numPages === 0;
   return (
     <div className="course-list-container">
-      <div className="course-list-heading-container">
+      <div className={`course-list-heading-container${showSearch ? ' with-course-search' : ''}`}>
         <h2 className="course-list-title">{formatMessage(messages.myCourses)}</h2>
+        {showSearch && <CourseSearch {...{ searchText, setSearchText }} />}
         <div className="course-filter-controls-container">
           <CourseFilterControls {...courseListData.filterOptions} />
         </div>
       </div>
       {hasCourses ? <CourseListSlot courseListData={courseListData} /> : <NoCoursesViewSlot />}
+      {showSearch && (
+        <div role="status">
+          {hasNoSearchResults && (
+            <p className="course-search-no-results">{formatMessage(messages.noSearchResults)}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 };
